@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Un regalo para ti 💌</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#ff5c8a;--muted:#9aa4b2}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{background:radial-gradient(ellipse at 20% 20%, rgba(255,92,138,0.08), transparent 10%), linear-gradient(180deg,#071021 0%, #071a2a 100%);color:#e6eef6;display:flex;align-items:center;justify-content:center;padding:24px}
+
+    .wrap{max-width:960px;width:100%;display:grid;grid-template-columns:1fr 420px;gap:22px;align-items:start}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:16px;padding:22px;box-shadow:0 6px 30px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+
+    /* Left */
+    .hero{padding:28px;border-radius:12px;position:relative;overflow:hidden}
+    h1{margin:0 0 8px;font-size:28px;letter-spacing:0.2px}
+    p.lead{margin:0 0 18px;color:var(--muted)}
+
+    .typing{font-weight:600;font-size:18px;color:var(--accent);min-height:26px}
+
+    .actions{display:flex;gap:10px;margin-top:18px}
+    .btn{background:linear-gradient(90deg,var(--accent),#ff7aa6);padding:10px 14px;border-radius:10px;border:none;color:white;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(255,92,138,0.12)}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);box-shadow:none}
+
+    /* Right column */
+    .side{position:sticky;top:24px}
+    .photo{height:240px;border-radius:12px;background:linear-gradient(135deg,#0f1724 0%, rgba(255,92,138,0.02) 100%);display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .photo img{max-width:100%;height:100%;object-fit:cover}
+
+    .meter{margin-top:14px;background:rgba(255,255,255,0.03);padding:12px;border-radius:10px}
+    .meter .bar{height:12px;background:linear-gradient(90deg,#ff9db8,#ff5c8a);border-radius:10px;width:20%;transition:width 700ms ease}
+
+    /* timeline */
+    .timeline{margin-top:14px}
+    .timeline .item{padding:8px 0;border-bottom:1px dashed rgba(255,255,255,0.02)}
+
+    /* modal */
+    .modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,6,12,0.6);visibility:hidden;opacity:0;transition:opacity 220ms,visibility 220ms}
+    .modal.open{visibility:visible;opacity:1}
+    .modal .dialog{background:linear-gradient(180deg,#071228,#071a2a);padding:22px;border-radius:14px;max-width:720px;width:94%;box-shadow:0 12px 40px rgba(2,6,23,0.6)}
+
+    /* footer */
+    .small{font-size:13px;color:var(--muted)}
+
+    /* heart animation */
+    .heart{width:120px;height:120px;margin:18px auto;position:relative}
+    .heart:before,.heart:after{content:'';position:absolute;left:50px;top:0;width:50px;height:80px;background:var(--accent);border-radius:50px 50px 0 0;transform-origin:bottom left}
+    .heart:after{left:0;transform-origin:bottom right}
+    .heart svg{position:absolute;left:0;top:0;width:100%;height:100%;transform:scale(0.9)}
+
+    /* floating items */
+    .float-layer{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:50;overflow:hidden}
+    .float-item{position:absolute;will-change:transform,opacity;opacity:0;transform:translateY(0) scale(0.8);display:flex;align-items:center;justify-content:center}
+    .float-item svg{width:42px;height:42px}
+
+    @keyframes floatUpSmall{0%{transform:translateY(10vh) translateX(0) rotate(0) scale(0.8);opacity:0}10%{opacity:1}100%{transform:translateY(-25vh) translateX(40px) rotate(360deg) scale(1);opacity:0}}
+    @keyframes floatUpBig{0%{transform:translateY(20vh) translateX(0) rotate(0) scale(0.9);opacity:0}10%{opacity:1}100%{transform:translateY(-40vh) translateX(-60px) rotate(-360deg) scale(1.05);opacity:0}}
+
+    .float-item.small{animation:floatUpSmall linear infinite}
+    .float-item.big{animation:floatUpBig linear infinite}
+
+    /* avocado style tweak */
+    .avocado svg .seed{fill:#7b4f2a}
+    .avocado svg .flesh{fill:#9ad06a}
+    .avocado svg .skin{fill:#567c3b}
+
+    /* responsive */
+    @media(max-width:900px){.wrap{grid-template-columns:1fr;}.side{position:relative;top:auto}}
+  </style>
+</head>
+<body>
+
+  <!-- Música de fondo -->
+  <audio id="bgMusic" src="Cancionparati.mp3" loop></audio>
+
+  <div class="wrap">
+    <div class="card hero">
+      <h1>Para ti, mi amor peshosha 💌</h1>
+      <p class="lead">Abre esto cada que lo necesites mi vida 😉</p>
+
+      <div class="typing" id="typing"></div>
+
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+        <button class="btn" id="openGift">Abrir regalo</button>
+        <button class="btn ghost" id="toggleTheme">Cambiar look</button>
+        <button class="btn ghost" id="quizBtn">Pequeña sorpresa</button>
+        <button class="btn ghost" id="toggleFloats">Corazones & Aguacates: ON</button>
+        <button class="btn ghost" id="toggleMusic">Música: ON/OFF</button>
+      </div>
+
+      <div class="small" style="margin-top:18px">Mi amorcito dindo toa peshosha, te amo tanto, ten estos corazoncitos y aguacates para ti</code>)</div>
+
+      <div style="margin-top:18px">
+        <div class="heart" aria-hidden>
+          <svg viewBox="0 0 32 29">
+            <path id="heartPath" d="M23.6 2.6c-2.7 0-4.9 1.9-5.6 2.8-.7-.9-2.9-2.8-5.6-2.8-3.6 0-6.5 3.2-6.5 7.1 0 8.4 12.1 12.7 12.1 12.7s12.1-4.3 12.1-12.7c0-3.9-2.9-7.1-6.5-7.1z" fill="url(#g)"/>
+            <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9db8"/><stop offset="1" stop-color="#ff5c8a"/></linearGradient></defs>
+          </svg>
+        </div>
+      </div>
+
+      <div style="margin-top:18px">
+        <h3 style="margin:0 0 8px">Mensajitos para ti</h3>
+        <div id="notes">
+          <!-- EDITAR: reemplaza los mensajes aquí -->
+          <div class="small">• Te amo por cómo eres.</div>
+          <div class="small">• Gracias por cada risa que me regalas.</div>
+          <div class="small">• Eres mi lugar feliz.</div>
+          <div class="small">• Eres la luz que ilumina mis dias.</div>
+          <div class="small">• Eres mi razon de vivir.</div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px">
+        <h3 style="margin:0 0 8px">Rolita pa mi noviecita</h3>
+        <div class="small">Presiona "Abrir regalo" para una pequeña cancion y cositas jeje ✨</div>
+      </div>
+
+    </div>
+
+    <aside class="card side">
+      <div class="photo" id="photoBox">
+        <!-- EDITAR: reemplaza src con tu foto o ruta relativa -->
+        <img id="mainPhoto" src="manitas.jpeg"foto"/>
+      </div>
+
+      <div class="meter" style="margin-top:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="small">Barrita de amor, no tiene alguna funcion pero se ve linda akjasj</div>
+          <div class="small" id="percentText">20%</div>
+        </div>
+        <div style="margin-top:8px;background:rgba(255,255,255,0.02);padding:6px;border-radius:10px">
+          <div class="bar" id="bar"></div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button class="btn ghost" id="increase">+1%</button>
+          <button class="btn ghost" id="reset">Reset</button>
+        </div>
+      </div>
+
+      <div class="timeline" style="margin-top:12px">
+        <h4 style="margin:0 0 8px">Momentos</h4>
+        <div class="item small">Primer dia romanticones jsjs — <em>recuerdas esa noche?</em></div>
+        <div class="item small">Luego no podiamos dejar de sonreir — <em>inolvidable</em></div>
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- modal / sorpresa -->
+  <div class="modal" id="modal">
+    <div class="dialog">
+      <h2 style="margin-top:0">Sorpresa 🎁</h2>
+      <p class="small">¿Cuál es tu recuerdo favorito juntos?</p>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn" data-ans="La primera vez">La primera vez</button>
+        <button class="btn" data-ans="Agarraditos de la mano">Agarraditos de mano</button>
+        <button class="btn" data-ans="Primer beso">Primer beso</button>
+        <button class="btn ghost" id="closeModal">Cerrar</button>
+      </div>
+      <div id="modalResult" style="margin-top:12px" class="small"></div>
+    </div>
+  </div>
+
+  <div class="float-layer" id="floatLayer" aria-hidden></div>
+  <canvas id="confettiCanvas" style="position:fixed;left:0;top:0;pointer-events:none;z-index:9999;width:100%;height:100%"></canvas>
+
+  <script>
+    // TYPING EFFECT
+    const texts = [
+      /* EDITAR: cambia estos textos a lo que quieras */
+      'Hola, mi amorcito dindo. Gracias por existir.',
+      'Eres mi persona favorita en el mundo.',
+      'Eres el amor de mi vida.',
+      'Quisiera darte esto y mucho mas.',
+      'Me quiero casar contigo.',
+      'Me gustas un montonaso.',
+      'Te amo.',
+      'Abre este pequeño regalito para ti y dejame ver esa linda sonrisa tuya :)'
+    ];
+    let tI = 0, cI = 0, forward = true;
+    const el = document.getElementById('typing');
+    function tick(){
+      const txt = texts[tI];
+      if(forward){ el.textContent = txt.slice(0,cI++); if(cI>txt.length){forward=false;setTimeout(tick,1200);return}} else { el.textContent = txt.slice(0,cI--); if(cI<0){forward=true;tI=(tI+1)%texts.length}};
+      setTimeout(tick, forward?90:30);
+    }
+    tick();
+
+    // HEART PULSE
+    const heart = document.getElementById('heartPath');
+    let pulse = 0;
+    setInterval(()=>{pulse = 1 + Math.sin(Date.now()/400)*0.03; heart.setAttribute('transform',`scale(${pulse}) translate(${(1-pulse)*8}, ${(1-pulse)*4})` )},90);
+
+    // METER
+    const bar = document.getElementById('bar');
+    const percentText = document.getElementById('percentText');
+    let percent = 20; function updateBar(){bar.style.width = percent+'%'; percentText.textContent = percent+"%"}; updateBar();
+    document.getElementById('increase').addEventListener('click',()=>{percent = Math.min(100,percent+1); updateBar()});
+    document.getElementById('reset').addEventListener('click',()=>{percent=20;updateBar()});
+
+    // MODAL / QUIZ
+    const modal = document.getElementById('modal');
+    document.getElementById('quizBtn').addEventListener('click',()=>{modal.classList.add('open')});
+    document.getElementById('closeModal').addEventListener('click',()=>{modal.classList.remove('open')});
+    document.querySelectorAll('.dialog .btn[data-ans]').forEach(b=>b.addEventListener('click',e=>{document.getElementById('modalResult').textContent = 'Te gusta: '+e.target.dataset.ans}));
+
+    // THEME
+    const toggle = document.getElementById('toggleTheme');
+    toggle.addEventListener('click',()=>{
+      if(document.documentElement.style.getPropertyValue('--bg')===''){
+        document.documentElement.style.setProperty('--bg','#fff');document.documentElement.style.setProperty('--card','#fff');document.documentElement.style.setProperty('--accent','#ff5c8a');document.body.style.color='#041828';
+        document.querySelectorAll('.card').forEach(c=>c.style.background='linear-gradient(180deg,#fff,#f7f9fc)');
+      } else {location.reload()}
+    });
+
+    // OPEN GIFT: confetti + simple melody + música de fondo
+    const bgMusic = document.getElementById('bgMusic');
+    document.getElementById('openGift').addEventListener('click',()=>{
+      fireConfetti();
+      playMelody();
+      showSweetMessage();
+      if (bgMusic) {
+        bgMusic.volume = 0.4;
+        bgMusic.play().catch(()=>{});
+      }
+    });
+
+    // Botón para ON/OFF música
+    const toggleMusicBtn = document.getElementById('toggleMusic');
+    if (toggleMusicBtn && bgMusic) {
+      toggleMusicBtn.addEventListener('click', ()=>{
+        if (bgMusic.paused) {
+          bgMusic.play().catch(()=>{});
+          toggleMusicBtn.textContent = 'Música: ON';
+        } else {
+          bgMusic.pause();
+          toggleMusicBtn.textContent = 'Música: OFF';
+        }
+      });
+    }
+
+     function showSweetMessage(){
+  const mensajes = [
+    'Te amo más cada día ❤️',
+    'Gracias por ser mi persona favorita 💖',
+    'No tienes idea de cuánto te pienso ✨',
+    'Eres lo mejor que me ha pasado 💕',
+    'Te amo hasta el infinito y mas alla 💕',
+    'Te quiero 💕',
+    'Eres mi hogar 💕',
+    'Nuestro amor sera eterno 💕',
+    'Mi destino eres tu 💕',
+    'Eres mi refugio 💕',
+    'A tu lado soy muy feliz 💕',
+    'Tu amor es mi inspiracion 💕',
+    'Cada que estoy contigo el tiempo se detiene 💕',
+    'Eres lo mas valioso en mi vida 💕',
+    'Eres la niña de mis ojos 💕',
+    'Seremos tu y yo hasta el final 💕',
+    'Juntos es mejor 💕',
+    'Contigo todo tiene más sentido 🌙'
+  ];
+
+  // Elegir uno al azar
+  const texto = mensajes[Math.floor(Math.random() * mensajes.length)];
+
+  const n = document.createElement('div');
+  n.className = 'small';
+  n.style.marginTop = '12px';
+  n.textContent = texto;
+  document.getElementById('notes').prepend(n);
+}
+
+
+    // SIMPLE CONFETTI
+    const canvas = document.getElementById('confettiCanvas'); const ctx = canvas.getContext('2d');
+    function resize(){canvas.width=innerWidth;canvas.height=innerHeight}
+    addEventListener('resize',resize);resize();
+    let confettiPieces=[];
+    function rand(min,max){return Math.random()*(max-min)+min}
+    function fireConfetti(){confettiPieces=[];for(let i=0;i<120;i++){confettiPieces.push({x:rand(0,canvas.width),y:rand(-canvas.height,0),vx:rand(-1,1),vy:rand(2,6),r:rand(6,12),c: ['#ff9db8','#ff5c8a','#ffd1e0','#fff1f6'][Math.floor(rand(0,4))]})}requestAnimationFrame(drawConfetti)}
+    function drawConfetti(){ctx.clearRect(0,0,canvas.width,canvas.height);for(let p of confettiPieces){p.x+=p.vx; p.y+=p.vy; p.vy+=0.05; ctx.fillStyle=p.c; ctx.beginPath(); ctx.ellipse(p.x,p.y,p.r,p.r*0.6,0,0,Math.PI*2); ctx.fill()} confettiPieces = confettiPieces.filter(p=>p.y<canvas.height+30); if(confettiPieces.length) requestAnimationFrame(drawConfetti)}
+
+    // WEB AUDIO MELODY
+    function playMelody(){try{const AudioCtx = window.AudioContext||window.webkitAudioContext;const ac=new AudioCtx();const now=ac.currentTime;const osc = ac.createOscillator();const gain = ac.createGain();osc.type='sine';osc.connect(gain);gain.connect(ac.destination);gain.gain.setValueAtTime(0,now);osc.start(now);
+      const notes=[440,494,523,587,659,784]; let t=0; for(let i=0;i<8;i++){gain.gain.linearRampToValueAtTime(0.08,now+t);osc.frequency.setValueAtTime(notes[i%notes.length],now+t);gain.gain.linearRampToValueAtTime(0.001,now+t+0.25); t+=0.28}
+      setTimeout(()=>{osc.stop();ac.close()},2300)}catch(e){console.warn('Audio no soportado',e)} }
+
+    // Drag & drop photo replacement
+    const photo = document.getElementById('mainPhoto'); const photoBox = document.getElementById('photoBox');
+    photoBox.addEventListener('click',()=>{const url = prompt('Pegar URL de la imagen o nombre de archivo (ej: imagen.jpg) — si vas a enviar por ZIP pon el nombre exacto):'); if(url) photo.src = url});
+
+    // SMALL: copy love note
+    const notesDiv = document.getElementById('notes');
+    notesDiv.addEventListener('click',e=>{ if(e.target.classList.contains('small')){ navigator.clipboard?.writeText(e.target.textContent).then(()=>alert('Copiado: '+e.target.textContent)) }});
+
+    // Accessibility: Esc cierra modal
+    document.addEventListener('keydown',e=>{if(e.key==='Escape') modal.classList.remove('open')});
+
+    // FLOATING HEARTS & AVOCADOS
+    const floatLayer = document.getElementById('floatLayer');
+    let floatsEnabled = true;
+    const toggleFloatsBtn = document.getElementById('toggleFloats');
+    toggleFloatsBtn.addEventListener('click',()=>{floatsEnabled = !floatsEnabled; toggleFloatsBtn.textContent = 'Corazones & Aguacates: ' + (floatsEnabled? 'ON' : 'OFF'); if(!floatsEnabled){clearFloats()} });
+
+    let floatInterval = setInterval(()=>{ if(floatsEnabled) spawnFloat(); }, 700);
+
+    function spawnFloat(){ const w = innerWidth; const h = innerHeight; const x = Math.random()*w; const size = Math.random()>0.7? 'big':'small'; const type = Math.random()>0.5? 'heart':'avocado'; const el = document.createElement('div'); el.className = 'float-item '+size+' '+type; el.style.left = (x)+'px'; el.style.top = (h + Math.random()*40)+'px'; el.style.animationDuration = (6 + Math.random()*6) + 's'; el.style.opacity = '0';
+      if(type==='heart'){
+        el.innerHTML = ` <svg viewBox="0 0 32 29" aria-hidden><path d="M23.6 2.6c-2.7 0-4.9 1.9-5.6 2.8-.7-.9-2.9-2.8-5.6-2.8-3.6 0-6.5 3.2-6.5 7.1 0 8.4 12.1 12.7 12.1 12.7s12.1-4.3 12.1-12.7c0-3.9-2.9-7.1-6.5-7.1z" fill="#ff5c8a"/></svg>`
+      } else {
+        // simple avocado SVG
+        el.innerHTML = ` <svg viewBox="0 0 64 64" aria-hidden class="avocado" xmlns='http://www.w3.org/2000/svg'><g><path class='skin' d='M32 2c-11 0-24 12-24 27s13 33 24 33 24-16 24-31S43 2 32 2z'/><path class='flesh' d='M32 14c-9 0-18 10-18 18s9 22 18 22 18-12 18-20S41 14 32 14z'/><circle class='seed' cx='32' cy='34' r='6'/></g></svg>`
+      }
+      floatLayer.appendChild(el);
+      setTimeout(()=>{ el.remove(); }, (parseFloat(el.style.animationDuration)||8)*1000 + 500);
+    }
+    function clearFloats(){document.querySelectorAll('.float-item').forEach(n=>n.remove())}
+
+    // EXTRA: auto-increase meter slowly (cute)
+    setInterval(()=>{percent=Math.min(100,percent+ (Math.random()<0.08?1:0)); updateBar()},4000);
+  </script>
+</body>
+</html>
